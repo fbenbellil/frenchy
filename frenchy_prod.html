@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Frenchy Crush — Gestion de Production</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;font-size:14px;background:#f8f7f4;color:#1a1a1a;min-height:100vh}
+input,select,textarea{background:#fff;color:#1a1a1a;border:1px solid #d1cfc7;border-radius:8px;padding:7px 10px;font-size:13px;font-family:inherit;width:100%}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#BA7517;box-shadow:0 0 0 3px rgba(186,117,23,.12)}
+button{cursor:pointer;font-family:inherit}
+table{border-collapse:collapse;width:100%}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:#f1efea}
+::-webkit-scrollbar-thumb{background:#c8c4bb;border-radius:3px}
+
+.header{background:#fff;border-bottom:1px solid #e8e5df;position:sticky;top:0;z-index:20}
+.header-inner{max-width:1400px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between}
+.logo{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,#e8a820,#BA7517);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:12px;flex-shrink:0}
+.brand p:first-child{font-weight:700;font-size:14px;line-height:1.2}
+.brand p:last-child{font-size:11px;color:#888;line-height:1.2}
+.status{display:flex;align-items:center;gap:6px;font-size:12px;color:#888}
+.dot{width:7px;height:7px;border-radius:50%;background:#52b940;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+
+.nav{background:#fff;border-bottom:1px solid #eceae4;position:sticky;top:53px;z-index:10}
+.nav-inner{max-width:1400px;margin:0 auto;padding:0 16px;display:flex;gap:1px;overflow-x:auto}
+.nav-btn{padding:9px 14px;border:none;background:transparent;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;border-bottom:2.5px solid transparent;color:#888;transition:color .15s,border-color .15s}
+.nav-btn.active{border-bottom-color:#BA7517;color:#BA7517}
+.nav-btn:hover:not(.active){color:#444;border-bottom-color:#ddd}
+
+.main{max-width:1400px;margin:0 auto;padding:20px 20px 48px}
+
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px}
+@media(max-width:700px){.stat-grid{grid-template-columns:repeat(2,1fr)}}
+.stat-card{background:#fff;border:1px solid #e8e5df;border-radius:10px;padding:12px 14px}
+.stat-card.accent{background:#fef8ed;border-color:#f0d080}
+.stat-label{font-size:11px;font-weight:600;color:#999;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+.stat-val{font-size:20px;font-weight:700;color:#1a1a1a}
+.stat-card.accent .stat-val{color:#7a4e08}
+
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:5px;font-size:12px;font-weight:600}
+.bg-green{background:#edf7e5;color:#2d6b10}
+.bg-red{background:#fdecea;color:#7a1f1f}
+.bg-orange{background:#fef3e2;color:#7a4505}
+.bg-blue{background:#e8f2fc;color:#0f4f8a}
+.bg-gray{background:#f2f0ec;color:#666}
+.bg-purple{background:#f3eeff;color:#5a3a8a}
+
+.cat-tag{display:inline-block;padding:1px 7px;border-radius:4px;font-size:11px;font-weight:600}
+.ct-V{background:#e8f2fc;color:#0f4f8a}
+.ct-C{background:#fef3e2;color:#7a4505}
+.ct-K{background:#edf7e5;color:#2d6b10}
+.ct-G{background:#f3eeff;color:#5a3a8a}
+.ct-T{background:#fdecea;color:#7a1f1f}
+
+.alert-box{background:#fdecea;border:1px solid #f5bcbc;border-radius:10px;padding:12px 16px;margin-bottom:14px}
+.alert-box-title{font-size:13px;font-weight:700;color:#7a1f1f;margin-bottom:8px}
+.warn-box{background:#fff8e8;border:1px solid #f0d080;border-radius:10px;padding:12px 16px;margin-bottom:14px}
+.warn-box-title{font-size:13px;font-weight:700;color:#7a4e08;margin-bottom:8px}
+.tags-wrap{display:flex;flex-wrap:wrap;gap:6px}
+.tag-item{padding:2px 10px;border-radius:5px;font-size:12px;font-weight:600}
+.tag-danger{background:#f9c4c4;color:#501313}
+.tag-warn{background:#f0d080;color:#7a4e08}
+
+.btn-primary{padding:7px 16px;background:#BA7517;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;transition:background .15s}
+.btn-primary:hover{background:#9e6010}
+.btn-secondary{padding:7px 16px;background:#fff;color:#333;border:1px solid #d1cfc7;border-radius:8px;font-size:13px;font-weight:600;transition:background .15s}
+.btn-secondary:hover{background:#f5f3ef}
+.btn-green{padding:7px 16px;background:#3b6b11;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;transition:background .15s}
+.btn-green:hover{background:#2d5209}
+.btn-blue{padding:7px 16px;background:#1859a0;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;transition:background .15s}
+.btn-blue:hover{background:#0f4278}
+.btn-danger{padding:7px 16px;background:#c0392b;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;transition:background .15s}
+.btn-danger:hover{background:#a93226}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+
+.form-panel{border:1px solid;border-radius:10px;padding:16px;margin-bottom:18px}
+.form-panel.amber{background:#fef8ed;border-color:#f0d080}
+.form-panel.gray{background:#f8f7f4;border-color:#e2e0d8}
+.form-panel.green{background:#f0f8e8;border-color:#b8d98a}
+.form-panel.blue{background:#edf4fd;border-color:#b8d4f4}
+.form-title{font-size:13px;font-weight:700;margin-bottom:12px}
+.form-title.amber{color:#7a4e08}
+.form-title.gray{color:#444}
+.form-title.green{color:#2d6b10}
+.form-title.blue{color:#0f4f8a}
+.form-grid{display:grid;gap:10px;margin-bottom:12px}
+.fg2{grid-template-columns:repeat(2,1fr)}
+.fg3{grid-template-columns:repeat(3,1fr)}
+.fg4{grid-template-columns:repeat(4,1fr)}
+.fg5{grid-template-columns:repeat(5,1fr)}
+@media(max-width:700px){.fg3,.fg4,.fg5{grid-template-columns:1fr 1fr}}
+.flabel{font-size:12px;font-weight:600;color:#666;display:block;margin-bottom:4px}
+
+.tw{border:1px solid #e8e5df;border-radius:10px;overflow:hidden;margin-bottom:20px}
+.tw table thead{background:#f8f7f4}
+.tw table th{text-align:left;padding:9px 12px;font-size:11px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:.06em}
+.tw table td{padding:9px 12px;border-top:1px solid #f0ede7;font-size:13px}
+.tw table tr:hover td{background:#faf9f7}
+.sec-title{font-size:11px;font-weight:700;color:#aaa;text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
+
+.prog-bar{background:#ede9e2;border-radius:4px;height:5px}
+.prog-fill{height:5px;border-radius:4px;background:#BA7517;transition:width .3s}
+
+.cat-filter{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.cat-btn{padding:4px 12px;border:1px solid #d1cfc7;background:#fff;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;color:#666;transition:all .15s}
+.cat-btn.active{background:#BA7517;border-color:#BA7517;color:#fff}
+
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal{background:#fff;border-radius:12px;width:100%;max-width:640px;max-height:90vh;overflow-y:auto;padding:20px}
+.modal-title{font-size:16px;font-weight:700;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid #eee}
+
+.ing-row{display:grid;grid-template-columns:1fr 100px 80px 32px;gap:6px;align-items:center;margin-bottom:6px}
+.ing-row input,
+.ing-row select{font-size:12px;padding:5px 8px}
+.del-btn{width:28px;height:28px;border:none;background:#fdecea;color:#7a1f1f;border-radius:6px;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.del-btn:hover{background:#f9c4c4}
+.add-ing-btn{padding:5px 12px;background:#f8f7f4;border:1px dashed #d1cfc7;border-radius:6px;font-size:12px;color:#888;cursor:pointer;width:100%;margin-top:4px}
+.add-ing-btn:hover{background:#f0ede7}
+
+.stacked-bar{display:flex;height:8px;border-radius:4px;overflow:hidden;margin-bottom:6px}
+.cost-row{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px}
+.cost-total{display:flex;justify-content:space-between;font-size:13px;font-weight:700;border-top:1px solid #eee;padding-top:7px;margin-top:4px}
+.anal-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+@media(max-width:900px){.anal-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.anal-grid{grid-template-columns:1fr}}
+.anal-card{background:#fff;border:1px solid #e8e5df;border-radius:10px;padding:14px}
+.anal-card.danger{border-color:#f5bcbc;background:#fff8f8}
+.info-panel{background:#edf4fd;border:1px solid #b8d4f4;border-radius:10px;padding:12px 16px;margin-bottom:18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.prod-block{border:1px solid #e8e5df;border-radius:10px;overflow:hidden;margin-bottom:18px}
+.prod-block-hdr{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:#f8f7f4;border-bottom:1px solid #f0ede7}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="logo">FC</div>
+      <div class="brand"><p>FRENCHY CRUSH</p><p>Gestion de Production — Alger</p></div>
+    </div>
+    <div class="status"><span class="dot"></span><span id="date-disp"></span></div>
+  </div>
+</div>
+
+<div class="nav">
+  <div class="nav-inner">
+    <button class="nav-btn active" onclick="setTab('matieres')">🧪 Matières premières</button>
+    <button class="nav-btn" onclick="setTab('fiches')">📋 Fiches techniques</button>
+    <button class="nav-btn" onclick="setTab('produits')">🧁 Produits</button>
+    <button class="nav-btn" onclick="setTab('production')">🏭 Production</button>
+    <button class="nav-btn" onclick="setTab('stock')">📦 Stock finis</button>
+    <button class="nav-btn" onclick="setTab('analytique')">📊 Analytique</button>
+  </div>
+</div>
+
+<div class="main" id="app"></div>
+<div id="modal-root"></div>
+
+<script>
+// ═══════════════════════════════════════════════════
+// DONNÉES
+// ═══════════════════════════════════════════════════
+const FIXES = {loyer:250000,"électricité":50000,eau:8000,assurance:15000,amortissement:35000,salaires:1000000};
+
+let DB = {
+  matieres: [
+    {id:1,nom:"Crème fraîche TARINA",unite:"g",stock:25000,seuil:5000,cout:0.270,cat:"Crèmes"},
+    {id:2,nom:"Crème fraîche DELIMED",unite:"g",stock:10000,seuil:3000,cout:0.940,cat:"Crèmes"},
+    {id:3,nom:"Crème M. Cuisinier",unite:"g",stock:10000,seuil:3000,cout:0.550,cat:"Crèmes"},
+    {id:4,nom:"Mascarpone",unite:"g",stock:5000,seuil:1000,cout:1.100,cat:"Crèmes"},
+    {id:5,nom:"Fromage Philadelphia",unite:"g",stock:5000,seuil:1000,cout:1.100,cat:"Crèmes"},
+    {id:6,nom:"Beurre DELIMED",unite:"g",stock:5000,seuil:1000,cout:1.410,cat:"Beurres & Œufs"},
+    {id:7,nom:"Beurre IRICH",unite:"g",stock:3000,seuil:500,cout:2.500,cat:"Beurres & Œufs"},
+    {id:8,nom:"Œuf",unite:"pcs",stock:120,seuil:30,cout:19.33,cat:"Beurres & Œufs"},
+    {id:9,nom:"Sucre blanc",unite:"g",stock:20000,seuil:3000,cout:0.090,cat:"Sucres"},
+    {id:10,nom:"Sucre glace",unite:"g",stock:10000,seuil:2000,cout:0.179,cat:"Sucres"},
+    {id:11,nom:"Sucre roux",unite:"g",stock:5000,seuil:1000,cout:0.170,cat:"Sucres"},
+    {id:12,nom:"Sucre inverti",unite:"g",stock:2000,seuil:500,cout:0.350,cat:"Sucres"},
+    {id:13,nom:"Glucose",unite:"g",stock:2000,seuil:500,cout:0.215,cat:"Sucres"},
+    {id:14,nom:"Chocolat Noir",unite:"g",stock:5000,seuil:1000,cout:2.000,cat:"Chocolats"},
+    {id:15,nom:"Chocolat au Lait",unite:"g",stock:5000,seuil:1000,cout:2.000,cat:"Chocolats"},
+    {id:16,nom:"Chocolat Blanc",unite:"g",stock:5000,seuil:1000,cout:2.500,cat:"Chocolats"},
+    {id:17,nom:"Chocolat Noir VEGECAO",unite:"g",stock:5000,seuil:1000,cout:0.615,cat:"Chocolats"},
+    {id:18,nom:"Chocolat Lait VEGECAO",unite:"g",stock:5000,seuil:1000,cout:0.615,cat:"Chocolats"},
+    {id:19,nom:"Chocolat Blanc VEGECAO",unite:"g",stock:5000,seuil:1000,cout:0.615,cat:"Chocolats"},
+    {id:20,nom:"Choco Cœur (Noisette)",unite:"g",stock:3000,seuil:500,cout:2.500,cat:"Chocolats"},
+    {id:21,nom:"Beurre de Cacao",unite:"g",stock:2000,seuil:500,cout:7.050,cat:"Chocolats"},
+    {id:22,nom:"Cacao BARY",unite:"g",stock:2000,seuil:500,cout:2.500,cat:"Chocolats"},
+    {id:23,nom:"Farine",unite:"g",stock:20000,seuil:3000,cout:0.070,cat:"Farines & Féculents"},
+    {id:24,nom:"Maizena",unite:"g",stock:5000,seuil:1000,cout:0.280,cat:"Farines & Féculents"},
+    {id:25,nom:"Amande moulue",unite:"g",stock:3000,seuil:500,cout:2.200,cat:"Fruits secs"},
+    {id:26,nom:"Amande Blanche",unite:"g",stock:2000,seuil:500,cout:3.000,cat:"Fruits secs"},
+    {id:27,nom:"Amande Noire",unite:"g",stock:2000,seuil:500,cout:1.620,cat:"Fruits secs"},
+    {id:28,nom:"Noisette",unite:"g",stock:3000,seuil:500,cout:3.300,cat:"Fruits secs"},
+    {id:29,nom:"Pistache",unite:"g",stock:2000,seuil:500,cout:5.000,cat:"Fruits secs"},
+    {id:30,nom:"Noix",unite:"g",stock:2000,seuil:500,cout:2.200,cat:"Fruits secs"},
+    {id:31,nom:"Cacahuète",unite:"g",stock:3000,seuil:500,cout:0.500,cat:"Fruits secs"},
+    {id:32,nom:"Noix de Coco",unite:"g",stock:2000,seuil:500,cout:0.900,cat:"Fruits secs"},
+    {id:33,nom:"Pâte Pistache",unite:"g",stock:2000,seuil:500,cout:6.800,cat:"Pâtes & Praliné"},
+    {id:34,nom:"Pâte Noisette",unite:"g",stock:2000,seuil:500,cout:3.000,cat:"Pâtes & Praliné"},
+    {id:35,nom:"Pâte Vanille",unite:"g",stock:1000,seuil:200,cout:1.633,cat:"Pâtes & Praliné"},
+    {id:36,nom:"Praliné Noisette",unite:"g",stock:2000,seuil:500,cout:3.000,cat:"Pâtes & Praliné"},
+    {id:37,nom:"Pâte Lotus",unite:"g",stock:1000,seuil:200,cout:2.450,cat:"Pâtes & Praliné"},
+    {id:38,nom:"Pâte Amande",unite:"g",stock:1000,seuil:200,cout:1.100,cat:"Pâtes & Praliné"},
+    {id:39,nom:"Fourage Fraise",unite:"g",stock:3000,seuil:500,cout:0.875,cat:"Fourrages & Toppings"},
+    {id:40,nom:"Fourage Framboise",unite:"g",stock:3000,seuil:500,cout:0.950,cat:"Fourrages & Toppings"},
+    {id:41,nom:"Fourage Mangue",unite:"g",stock:3000,seuil:500,cout:1.440,cat:"Fourrages & Toppings"},
+    {id:42,nom:"Fourage Fruits Rouges",unite:"g",stock:3000,seuil:500,cout:1.440,cat:"Fourrages & Toppings"},
+    {id:43,nom:"Fourage Cerise",unite:"g",stock:2000,seuil:500,cout:1.440,cat:"Fourrages & Toppings"},
+    {id:44,nom:"Purée Framboise",unite:"g",stock:2000,seuil:500,cout:2.000,cat:"Fourrages & Toppings"},
+    {id:45,nom:"Purée Fraise",unite:"g",stock:2000,seuil:500,cout:1.000,cat:"Fourrages & Toppings"},
+    {id:46,nom:"Purée Mangue",unite:"g",stock:2000,seuil:500,cout:1.440,cat:"Fourrages & Toppings"},
+    {id:47,nom:"Purée Passion",unite:"g",stock:1000,seuil:200,cout:1.450,cat:"Fourrages & Toppings"},
+    {id:48,nom:"Topping Pistache",unite:"g",stock:2000,seuil:500,cout:5.440,cat:"Fourrages & Toppings"},
+    {id:49,nom:"Gélatine poudre",unite:"g",stock:500,seuil:100,cout:1.350,cat:"Additifs"},
+    {id:50,nom:"Pectine jaune",unite:"g",stock:500,seuil:100,cout:6.200,cat:"Additifs"},
+    {id:51,nom:"Pectine nappage",unite:"g",stock:500,seuil:100,cout:6.600,cat:"Additifs"},
+    {id:52,nom:"Bicarbonate",unite:"g",stock:1000,seuil:200,cout:0.722,cat:"Additifs"},
+    {id:53,nom:"Levure",unite:"g",stock:500,seuil:100,cout:1.000,cat:"Additifs"},
+    {id:54,nom:"Colorant",unite:"g",stock:200,seuil:50,cout:120.0,cat:"Additifs"},
+    {id:55,nom:"Vanille Guiso",unite:"g",stock:500,seuil:100,cout:4.300,cat:"Arômes"},
+    {id:56,nom:"Vanille Patpro",unite:"g",stock:500,seuil:100,cout:5.200,cat:"Arômes"},
+    {id:57,nom:"Nescafé",unite:"g",stock:500,seuil:100,cout:8.250,cat:"Arômes"},
+    {id:58,nom:"Feuilletine",unite:"g",stock:2000,seuil:500,cout:1.250,cat:"Biscuits & Bases"},
+    {id:59,nom:"Katayef (Kunafa)",unite:"g",stock:1000,seuil:200,cout:0.386,cat:"Biscuits & Bases"},
+    {id:60,nom:"Lait entier",unite:"g",stock:10000,seuil:2000,cout:0.140,cat:"Laits"},
+    {id:61,nom:"Lait concentré",unite:"g",stock:2000,seuil:500,cout:0.670,cat:"Laits"},
+    {id:62,nom:"Fleur de sel",unite:"g",stock:500,seuil:100,cout:7.800,cat:"Autres"},
+    {id:63,nom:"Caramel beurre salé",unite:"g",stock:2000,seuil:500,cout:2.500,cat:"Pâtes & Praliné"},
+    {id:64,nom:"Sel",unite:"g",stock:2000,seuil:500,cout:0.035,cat:"Autres"},
+    {id:65,nom:"Huile",unite:"g",stock:5000,seuil:1000,cout:0.130,cat:"Autres"},
+    {id:66,nom:"Boite individuelle",unite:"pcs",stock:500,seuil:100,cout:50,cat:"Emballages"},
+    {id:67,nom:"Boite gâteau",unite:"pcs",stock:200,seuil:50,cout:55,cat:"Emballages"},
+    {id:68,nom:"Support carton rond",unite:"pcs",stock:200,seuil:50,cout:25,cat:"Emballages"},
+    {id:69,nom:"Support plastique",unite:"pcs",stock:500,seuil:100,cout:5,cat:"Emballages"},
+    {id:70,nom:"Boite verrine",unite:"pcs",stock:500,seuil:100,cout:6,cat:"Emballages"},
+  ],
+  produits: [
+    {id:1,nom:"Cake Nutella",cat:"Verrines",prix:270},
+    {id:2,nom:"Crousty Nutella",cat:"Verrines",prix:330},
+    {id:3,nom:"Crousty Kinder",cat:"Verrines",prix:330},
+    {id:4,nom:"Crousty Pistache",cat:"Verrines",prix:330},
+    {id:5,nom:"Pistache Fraisier",cat:"Verrines",prix:280},
+    {id:6,nom:"Crush",cat:"Verrines",prix:600},
+    {id:7,nom:"Cheesecake Mangue",cat:"Verrines",prix:300},
+    {id:8,nom:"Cheesecake Fruits Rouges",cat:"Verrines",prix:300},
+    {id:9,nom:"San Sebastián",cat:"Cheesecakes",prix:2400},
+    {id:10,nom:"New Yorkais",cat:"Cheesecakes",prix:2200},
+    {id:11,nom:"Cookie Vanille",cat:"Cookies",prix:140},
+    {id:12,nom:"Cookie Chocolat",cat:"Cookies",prix:180},
+    {id:13,nom:"Cookie Framboise",cat:"Cookies",prix:180},
+    {id:14,nom:"Cookie Noisette",cat:"Cookies",prix:200},
+    {id:15,nom:"Cookie Pistache",cat:"Cookies",prix:200},
+    {id:16,nom:"Brownie",cat:"Cookies",prix:1600},
+    {id:17,nom:"Pizza Pistache",cat:"Cookies",prix:1800},
+    {id:18,nom:"Brownie Ice-Cream",cat:"Cookies",prix:205},
+    {id:19,nom:"Cookie Ice-Cream",cat:"Cookies",prix:205},
+    {id:20,nom:"Fondant Chocolat",cat:"Gâteaux",prix:150},
+    {id:21,nom:"Tarte au Citron",cat:"Gâteaux",prix:2000},
+    {id:22,nom:"TO Cabosse",cat:"Trompe l'œil",prix:300},
+    {id:23,nom:"TO Framboise",cat:"Trompe l'œil",prix:320},
+    {id:24,nom:"TO Fraise",cat:"Trompe l'œil",prix:300},
+    {id:25,nom:"TO Mangue",cat:"Trompe l'œil",prix:320},
+    {id:26,nom:"TO Pistache",cat:"Trompe l'œil",prix:350},
+    {id:27,nom:"TO Mandarine",cat:"Trompe l'œil",prix:300},
+    {id:28,nom:"TO Café",cat:"Trompe l'œil",prix:300},
+    {id:29,nom:"TO Cacahuète",cat:"Trompe l'œil",prix:350},
+  ],
+  fiches: {
+    1: [{mid:20,qte:40},{mid:14,qte:40},{mid:60,qte:40},{mid:8,qte:1.2},{mid:9,qte:30},{mid:55,qte:0.7},{mid:6,qte:10},{mid:66,qte:1}],
+    2: [{mid:8,qte:1.2},{mid:9,qte:30},{mid:1,qte:50},{mid:15,qte:15},{mid:20,qte:30},{mid:58,qte:20},{mid:66,qte:1}],
+    3: [{mid:8,qte:1.2},{mid:9,qte:30},{mid:1,qte:50},{mid:15,qte:15},{mid:20,qte:30},{mid:58,qte:20},{mid:66,qte:1}],
+    4: [{mid:8,qte:1.2},{mid:9,qte:30},{mid:1,qte:50},{mid:15,qte:15},{mid:33,qte:10},{mid:58,qte:20},{mid:66,qte:1}],
+    5: [{mid:1,qte:50},{mid:39,qte:35},{mid:29,qte:5},{mid:25,qte:15},{mid:9,qte:15},{mid:55,qte:0.5},{mid:66,qte:1}],
+    6: [{mid:59,qte:60},{mid:48,qte:55},{mid:4,qte:40},{mid:10,qte:20},{mid:1,qte:60},{mid:45,qte:46},{mid:66,qte:1},{mid:70,qte:1}],
+    7: [{mid:5,qte:80},{mid:10,qte:30},{mid:1,qte:30},{mid:49,qte:2},{mid:41,qte:50},{mid:6,qte:20},{mid:23,qte:20},{mid:8,qte:0.7},{mid:66,qte:1}],
+    8: [{mid:5,qte:80},{mid:10,qte:30},{mid:1,qte:30},{mid:49,qte:2},{mid:42,qte:50},{mid:6,qte:20},{mid:23,qte:20},{mid:8,qte:0.7},{mid:66,qte:1}],
+    9: [{mid:5,qte:810},{mid:1,qte:405},{mid:8,qte:2.7},{mid:10,qte:204},{mid:55,qte:10},{mid:24,qte:46},{mid:67,qte:1},{mid:68,qte:1}],
+    10: [{mid:5,qte:900},{mid:1,qte:450},{mid:8,qte:3},{mid:10,qte:220},{mid:55,qte:12},{mid:24,qte:50},{mid:67,qte:1},{mid:68,qte:1}],
+    11: [{mid:6,qte:160},{mid:11,qte:200},{mid:9,qte:80},{mid:8,qte:1.4},{mid:23,qte:326},{mid:64,qte:5},{mid:52,qte:3},{mid:55,qte:20},{mid:66,qte:1}],
+    12: [{mid:6,qte:220},{mid:11,qte:220},{mid:9,qte:220},{mid:8,qte:1.8},{mid:23,qte:435},{mid:64,qte:3},{mid:53,qte:4},{mid:14,qte:150},{mid:66,qte:1}],
+    13: [{mid:6,qte:160},{mid:11,qte:200},{mid:9,qte:80},{mid:8,qte:1.4},{mid:23,qte:326},{mid:64,qte:5},{mid:52,qte:3},{mid:40,qte:25},{mid:66,qte:1}],
+    14: [{mid:6,qte:160},{mid:11,qte:200},{mid:9,qte:80},{mid:8,qte:1.4},{mid:23,qte:326},{mid:64,qte:5},{mid:52,qte:3},{mid:34,qte:50},{mid:28,qte:20},{mid:66,qte:1}],
+    15: [{mid:6,qte:160},{mid:11,qte:200},{mid:9,qte:40},{mid:8,qte:1.4},{mid:23,qte:320},{mid:64,qte:8},{mid:52,qte:3},{mid:33,qte:90},{mid:29,qte:6},{mid:66,qte:1}],
+    16: [{mid:8,qte:7},{mid:11,qte:415},{mid:14,qte:210},{mid:22,qte:25},{mid:6,qte:390},{mid:23,qte:90},{mid:30,qte:200},{mid:20,qte:68},{mid:63,qte:78},{mid:36,qte:30},{mid:67,qte:1},{mid:68,qte:1}],
+    17: [{mid:6,qte:160},{mid:11,qte:200},{mid:9,qte:40},{mid:64,qte:5},{mid:33,qte:90},{mid:52,qte:3},{mid:23,qte:320},{mid:8,qte:1.4},{mid:29,qte:49},{mid:63,qte:53},{mid:67,qte:1},{mid:68,qte:1}],
+    18: [{mid:8,qte:2},{mid:11,qte:120},{mid:14,qte:60},{mid:6,qte:110},{mid:23,qte:26},{mid:20,qte:20},{mid:63,qte:22},{mid:66,qte:1}],
+    19: [{mid:6,qte:160},{mid:11,qte:200},{mid:9,qte:80},{mid:8,qte:1.4},{mid:23,qte:326},{mid:64,qte:5},{mid:52,qte:3},{mid:55,qte:20},{mid:66,qte:1}],
+    20: [{mid:14,qte:400},{mid:6,qte:300},{mid:9,qte:120},{mid:8,qte:10},{mid:23,qte:200},{mid:66,qte:1}],
+    21: [{mid:6,qte:400},{mid:10,qte:200},{mid:23,qte:600},{mid:8,qte:4},{mid:9,qte:600},{mid:49,qte:8},{mid:60,qte:500},{mid:67,qte:1},{mid:68,qte:1}],
+    22: [{mid:49,qte:12},{mid:1,qte:100},{mid:18,qte:40},{mid:8,qte:2},{mid:9,qte:15},{mid:22,qte:4},{mid:14,qte:20},{mid:36,qte:20},{mid:21,qte:6},{mid:69,qte:1},{mid:70,qte:1}],
+    23: [{mid:49,qte:12},{mid:1,qte:100},{mid:16,qte:40},{mid:40,qte:30},{mid:44,qte:5},{mid:21,qte:6},{mid:16,qte:30},{mid:54,qte:0.1},{mid:69,qte:1},{mid:70,qte:1}],
+    24: [{mid:49,qte:12},{mid:1,qte:100},{mid:16,qte:40},{mid:39,qte:30},{mid:25,qte:6},{mid:21,qte:6},{mid:16,qte:30},{mid:54,qte:0.1},{mid:69,qte:1},{mid:70,qte:1}],
+    25: [{mid:49,qte:12},{mid:1,qte:100},{mid:16,qte:40},{mid:41,qte:30},{mid:21,qte:6},{mid:16,qte:30},{mid:54,qte:0.1},{mid:69,qte:1},{mid:70,qte:1}],
+    26: [{mid:49,qte:12},{mid:1,qte:100},{mid:16,qte:40},{mid:33,qte:15},{mid:36,qte:12},{mid:29,qte:15},{mid:25,qte:10},{mid:21,qte:6},{mid:54,qte:0.1},{mid:69,qte:1},{mid:70,qte:1}],
+    27: [{mid:49,qte:12},{mid:2,qte:100},{mid:16,qte:40},{mid:44,qte:30},{mid:21,qte:6},{mid:16,qte:30},{mid:54,qte:0.1},{mid:69,qte:1},{mid:70,qte:1}],
+    28: [{mid:1,qte:80},{mid:14,qte:50},{mid:57,qte:5},{mid:58,qte:10},{mid:36,qte:10},{mid:25,qte:10},{mid:21,qte:6},{mid:14,qte:25},{mid:69,qte:1},{mid:70,qte:1}],
+    29: [{mid:49,qte:12},{mid:1,qte:100},{mid:16,qte:40},{mid:31,qte:15},{mid:62,qte:4},{mid:9,qte:20},{mid:6,qte:15},{mid:21,qte:6},{mid:54,qte:0.1},{mid:69,qte:1},{mid:70,qte:1}],
+  },
+  lots: [],
+  mvts: [],
+};
+
+// ═══════════════════════════════════════════════════
+// ÉTAT UI
+// ═══════════════════════════════════════════════════
+let UI = {
+  tab: "matieres",
+  catFilter: "Tous",
+  // matieres
+  showAddMat: false, editMatId: null,
+  matForm: {nom:"",unite:"g",stock:"",seuil:"",cout:"",cat:""},
+  showMvt: false,
+  mvtForm: {mid:"",type:"entrée",qte:"",motif:""},
+  // produits
+  showAddProd: false, editProdId: null,
+  prodForm: {nom:"",cat:"Verrines",prix:""},
+  // fiches
+  ficheFilter: "Tous", editFicheId: null,
+  // production
+  showProd: false,
+  prodPForm: {produit:"",qte:"",lot:""},
+  // stock
+  showVente: false,
+  venteForm: {lot_id:"",qte:""},
+  // analytique
+  volMensuel: 3000,
+};
+
+// ═══════════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════════
+function da(n){return Math.round(n).toLocaleString("fr-DZ")+" DA";}
+function daSmall(n){return n>=1?n.toFixed(2)+" DA/g":Math.round(n*1000)/1000+" DA/g";}
+function today(){return new Date().toISOString().split("T")[0];}
+function nextId(arr){return arr.length?Math.max(...arr.map(x=>x.id))+1:1;}
+function getMatiere(id){return DB.matieres.find(m=>m.id===id);}
+function getProduit(id){return DB.produits.find(p=>p.id===id);}
+
+const CAT_CLASS = {"Verrines":"ct-V","Cheesecakes":"ct-C","Cookies":"ct-K","Gâteaux":"ct-G","Trompe l'œil":"ct-T"};
+function catTag(cat){return `<span class="cat-tag ${CAT_CLASS[cat]||'bg-gray'}">${cat}</span>`;}
+
+function badgeMarge(tx){
+  if(tx<0) return `<span class="badge bg-red">${tx.toFixed(1)}% — Perte</span>`;
+  if(tx<15) return `<span class="badge bg-orange">${tx.toFixed(1)}% — Faible</span>`;
+  if(tx<30) return `<span class="badge bg-blue">${tx.toFixed(1)}%</span>`;
+  return `<span class="badge bg-green">${tx.toFixed(1)}%</span>`;
+}
+
+function coutFiche(prodId){
+  const ings = DB.fiches[prodId]||[];
+  return ings.reduce((s,ing)=>{
+    const m=getMatiere(ing.mid);
+    return s+(m?m.cout*ing.qte:0);
+  },0);
+}
+
+function statCard(label,val,accent=false){
+  return `<div class="stat-card${accent?" accent":""}"><div class="stat-label">${label}</div><div class="stat-val">${val}</div></div>`;
+}
+
+// ═══════════════════════════════════════════════════
+// PAGE MATIÈRES PREMIÈRES
+// ═══════════════════════════════════════════════════
+function renderMatieres(){
+  const {matieres,mvts} = DB;
+  const {showAddMat,showMvt,matForm,mvtForm,editMatId,catFilter} = UI;
+  const alertes = matieres.filter(m=>m.stock<=m.seuil);
+  const valStock = matieres.reduce((a,m)=>a+m.stock*m.cout,0);
+  const todayMvts = mvts.filter(v=>v.date===today()).length;
+  const cats = ["Tous",...new Set(matieres.map(m=>m.cat))];
+
+  let h = `<div class="stat-grid">
+    ${statCard("Références",matieres.length)}
+    ${statCard("Alertes stock",alertes.length,alertes.length>0)}
+    ${statCard("Valeur stock",da(valStock))}
+    ${statCard("Mouvements aujourd'hui",todayMvts)}
+  </div>`;
+
+  if(alertes.length>0){
+    h+=`<div class="alert-box"><div class="alert-box-title">⚠ Ruptures imminentes</div>
+    <div class="tags-wrap">${alertes.map(m=>`<span class="tag-item tag-danger">${m.nom} — ${m.stock} ${m.unite}</span>`).join("")}</div></div>`;
+  }
+
+  h+=`<div class="btn-row">
+    <button class="btn-primary" onclick="openAddMat()">+ Nouvelle matière</button>
+    <button class="btn-secondary" onclick="toggleMvt()">↕ Mouvement de stock</button>
+  </div>`;
+
+  // Form add/edit matière
+  if(showAddMat){
+    const editing = editMatId!==null;
+    h+=`<div class="form-panel amber">
+      <div class="form-title amber">${editing?"Modifier la matière":"Nouvelle matière première"}</div>
+      <div class="form-grid fg3">
+        <div><label class="flabel">Nom</label><input value="${matForm.nom}" oninput="updMF('nom',this.value)"></div>
+        <div><label class="flabel">Catégorie</label><input value="${matForm.cat}" oninput="updMF('cat',this.value)" placeholder="ex: Crèmes, Chocolats..."></div>
+        <div><label class="flabel">Unité</label>
+          <select onchange="updMF('unite',this.value)">
+            ${["g","kg","ml","L","cl","pcs"].map(u=>`<option${matForm.unite===u?" selected":""}>${u}</option>`).join("")}
+          </select>
+        </div>
+        <div><label class="flabel">Stock initial</label><input type="number" value="${matForm.stock}" oninput="updMF('stock',this.value)"></div>
+        <div><label class="flabel">Seuil alerte</label><input type="number" value="${matForm.seuil}" oninput="updMF('seuil',this.value)"></div>
+        <div><label class="flabel">Coût / unité (DA)</label><input type="number" step="0.001" value="${matForm.cout}" oninput="updMF('cout',this.value)" placeholder="ex: 0.27 pour 0.27 DA/g"></div>
+      </div>
+      <div class="btn-row" style="margin-bottom:0">
+        <button class="btn-primary" onclick="saveMat()">Enregistrer</button>
+        <button class="btn-secondary" onclick="cancelMat()">Annuler</button>
+        ${editing?`<button class="btn-danger" onclick="deleteMat(${editMatId})">Supprimer</button>`:""}
+      </div>
+    </div>`;
+  }
+
+  // Form mouvement
+  if(showMvt){
+    h+=`<div class="form-panel gray">
+      <div class="form-title gray">Enregistrer un mouvement</div>
+      <div class="form-grid fg4">
+        <div><label class="flabel">Matière</label>
+          <select onchange="updMVT('mid',this.value)">
+            <option value="">— Choisir —</option>
+            ${matieres.map(m=>`<option value="${m.id}"${mvtForm.mid==m.id?" selected":""}>${m.nom}</option>`).join("")}
+          </select>
+        </div>
+        <div><label class="flabel">Type</label>
+          <select onchange="updMVT('type',this.value)">
+            <option value="entrée"${mvtForm.type==="entrée"?" selected":""}>Entrée (livraison)</option>
+            <option value="sortie"${mvtForm.type==="sortie"?" selected":""}>Sortie (production)</option>
+            <option value="perte"${mvtForm.type==="perte"?" selected":""}>Perte / casse</option>
+          </select>
+        </div>
+        <div><label class="flabel">Quantité</label><input type="number" value="${mvtForm.qte}" oninput="updMVT('qte',this.value)"></div>
+        <div><label class="flabel">Motif</label><input value="${mvtForm.motif}" oninput="updMVT('motif',this.value)" placeholder="Livraison, Production..."></div>
+      </div>
+      <div class="btn-row" style="margin-bottom:0">
+        <button class="btn-blue" onclick="saveMvt()">Valider</button>
+        <button class="btn-secondary" onclick="toggleMvt()">Annuler</button>
+      </div>
+    </div>`;
+  }
+
+  // Filtre catégories
+  h+=`<div class="cat-filter">${cats.map(c=>`<button class="cat-btn${catFilter===c?" active":""}" onclick="setMatCat('${c}')">${c}</button>`).join("")}</div>`;
+
+  // Tables par catégorie
+  const affCats = catFilter==="Tous"?[...new Set(matieres.map(m=>m.cat))]:[catFilter];
+  affCats.forEach(cat=>{
+    const items = matieres.filter(m=>m.cat===cat);
+    h+=`<div class="sec-title">${cat}</div>
+    <div class="tw"><table>
+      <thead><tr><th>Matière</th><th>Stock</th><th>Seuil</th><th>Coût/unité</th><th>Valeur stock</th><th>État</th><th></th></tr></thead>
+      <tbody>${items.map(m=>{
+        const etat=m.stock===0?"red":m.stock<=m.seuil?"orange":"green";
+        const lbl=m.stock===0?"Rupture":m.stock<=m.seuil?"Alerte":"OK";
+        return `<tr>
+          <td style="font-weight:600">${m.nom}</td>
+          <td style="font-weight:700">${m.stock.toLocaleString("fr-DZ")} ${m.unite}</td>
+          <td style="color:#888">${m.seuil} ${m.unite}</td>
+          <td style="color:#666">${m.cout} DA/${m.unite}</td>
+          <td style="font-weight:600">${da(m.stock*m.cout)}</td>
+          <td><span class="badge bg-${etat}">${lbl}</span></td>
+          <td><button class="btn-secondary" style="padding:3px 10px;font-size:12px" onclick="openEditMat(${m.id})">✏️ Modifier</button></td>
+        </tr>`;
+      }).join("")}</tbody>
+    </table></div>`;
+  });
+
+  // Historique mouvements récents
+  if(mvts.length>0){
+    h+=`<div class="sec-title" style="margin-top:8px">Derniers mouvements</div>
+    <div class="tw"><table>
+      <thead><tr><th>Date</th><th>Type</th><th>Matière</th><th>Quantité</th><th>Motif</th></tr></thead>
+      <tbody>${[...mvts].reverse().slice(0,10).map(mv=>{
+        const m=getMatiere(mv.mid);
+        return `<tr>
+          <td style="color:#888">${mv.date}</td>
+          <td><span class="badge ${mv.type==="entrée"?"bg-green":mv.type==="sortie"?"bg-orange":"bg-red"}">${mv.type}</span></td>
+          <td style="font-weight:600">${m?m.nom:"?"}</td>
+          <td style="font-weight:700">${mv.qte} ${m?m.unite:""}</td>
+          <td style="color:#888">${mv.motif}</td>
+        </tr>`;
+      }).join("")}</tbody>
+    </table></div>`;
+  }
+  return h;
+}
+
+// ═══════════════════════════════════════════════════
+// PAGE FICHES TECHNIQUES
+// ═══════════════════════════════════════════════════
+function renderFiches(){
+  const {produits,fiches,matieres} = DB;
+  const {ficheFilter,editFicheId} = UI;
+  const cats = ["Tous",...new Set(produits.map(p=>p.cat))];
+
+  let h=`<div class="stat-grid">
+    ${statCard("Produits référencés",produits.length)}
+    ${statCard("Fiches renseignées",Object.keys(fiches).length)}
+    ${statCard("Sans fiche",produits.filter(p=>!fiches[p.id]).length,true)}
+    ${statCard("Matières utilisées",matieres.length)}
+  </div>`;
+
+  h+=`<div class="cat-filter">${cats.map(c=>`<button class="cat-btn${ficheFilter===c?" active":""}" onclick="setFicheFilter('${c}')">${c}</button>`).join("")}</div>`;
+
+  const affProd = ficheFilter==="Tous"?produits:produits.filter(p=>p.cat===ficheFilter);
+
+  affProd.forEach(prod=>{
+    const ings = fiches[prod.id]||[];
+    const cout = coutFiche(prod.id);
+    const mg = prod.prix - cout;
+    const tx = prod.prix>0?(mg/prod.prix)*100:0;
+    const isEditing = editFicheId===prod.id;
+
+    h+=`<div class="tw" style="margin-bottom:16px">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#f8f7f4;border-bottom:1px solid #f0ede7">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="font-weight:700">${prod.nom}</span>
+          ${catTag(prod.cat)}
+          <span style="color:#888;font-size:12px">PV : ${da(prod.prix)}</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font-size:12px;font-weight:600;color:#888">Coût matières : ${da(cout)}</span>
+          ${badgeMarge(tx)}
+          <button class="btn-secondary" style="padding:3px 10px;font-size:12px" onclick="toggleEditFiche(${prod.id})">${isEditing?"✕ Fermer":"✏️ Modifier"}</button>
+        </div>
+      </div>`;
+
+    if(isEditing){
+      h+=`<div style="padding:14px">
+        <div class="ing-row" style="font-size:11px;font-weight:700;color:#aaa;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px">
+          <span>Ingrédient</span><span>Quantité</span><span>Unité</span><span></span>
+        </div>
+        ${ings.map((ing,idx)=>{
+          const m=getMatiere(ing.mid);
+          return `<div class="ing-row">
+            <select onchange="updIng(${prod.id},${idx},'mid',this.value)" style="font-size:12px;padding:5px 8px">
+              ${matieres.map(mat=>`<option value="${mat.id}"${mat.id===ing.mid?" selected":""}>${mat.nom}</option>`).join("")}
+            </select>
+            <input type="number" step="0.01" value="${ing.qte}" oninput="updIng(${prod.id},${idx},'qte',this.value)" style="font-size:12px;padding:5px 8px">
+            <span style="font-size:12px;color:#888;padding:5px 0">${m?m.unite:""}</span>
+            <button class="del-btn" onclick="delIng(${prod.id},${idx})">×</button>
+          </div>`;
+        }).join("")}
+        <button class="add-ing-btn" onclick="addIng(${prod.id})">+ Ajouter un ingrédient</button>
+        <div style="margin-top:12px;padding-top:10px;border-top:1px solid #eee;display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:13px;font-weight:700">Coût total recette : <span style="color:#BA7517">${da(coutFiche(prod.id))}</span></span>
+          <span style="font-size:12px;color:#888">Marge brute : <b style="color:${mg<0?"#7a1f1f":"#2d6b10"}">${da(Math.abs(mg))} (${tx.toFixed(1)}%)</b></span>
+        </div>
+      </div>`;
+    } else if(ings.length>0){
+      h+=`<table><thead><tr><th>Ingrédient</th><th>Quantité</th><th>Coût</th></tr></thead>
+      <tbody>${ings.map(ing=>{
+        const m=getMatiere(ing.mid);
+        const c=m?m.cout*ing.qte:0;
+        return `<tr>
+          <td>${m?m.nom:`#${ing.mid}`}</td>
+          <td>${ing.qte} ${m?m.unite:""}</td>
+          <td style="color:#888">${da(c)}</td>
+        </tr>`;
+      }).join("")}
+      <tr style="background:#f8f7f4;font-weight:700"><td colspan="2">TOTAL COÛT MATIÈRES</td><td>${da(cout)}</td></tr>
+      </tbody></table>`;
+    } else {
+      h+=`<div style="padding:14px;color:#aaa;font-size:13px;text-align:center">Aucune recette renseignée — <button class="btn-secondary" style="padding:3px 10px;font-size:12px" onclick="toggleEditFiche(${prod.id})">Créer la fiche</button></div>`;
+    }
+    h+=`</div>`;
+  });
+  return h;
+}
+
+// ═══════════════════════════════════════════════════
+// PAGE PRODUITS
+// ═══════════════════════════════════════════════════
+function renderProduits(){
+  const {produits,fiches} = DB;
+  const {showAddProd,editProdId,prodForm,catFilter} = UI;
+  const cats = ["Tous",...new Set(produits.map(p=>p.cat))];
+  const pertes = produits.filter(p=>fiches[p.id]&&p.prix<coutFiche(p.id));
+
+  let h=`<div class="stat-grid">
+    ${statCard("Produits référencés",produits.length)}
+    ${statCard("Avec fiche technique",Object.keys(fiches).length)}
+    ${statCard("Produits à perte",pertes.length,pertes.length>0)}
+    ${statCard("Catégories",[...new Set(produits.map(p=>p.cat))].length)}
+  </div>`;
+
+  if(pertes.length>0){
+    h+=`<div class="alert-box"><div class="alert-box-title">⚠ Produits vendus à perte (coût matières > prix vente)</div>
+    <div class="tags-wrap">${pertes.map(p=>`<span class="tag-item tag-danger">${p.nom} : PV ${da(p.prix)} / Coût ${da(coutFiche(p.id))}</span>`).join("")}</div></div>`;
+  }
+
+  h+=`<div class="btn-row"><button class="btn-primary" onclick="openAddProd()">+ Nouveau produit</button></div>`;
+
+  if(showAddProd){
+    const editing = editProdId!==null;
+    h+=`<div class="form-panel amber">
+      <div class="form-title amber">${editing?"Modifier le produit":"Nouveau produit"}</div>
+      <div class="form-grid fg3">
+        <div><label class="flabel">Nom du produit</label><input value="${prodForm.nom}" oninput="updProdF('nom',this.value)"></div>
+        <div><label class="flabel">Catégorie</label>
+          <select onchange="updProdF('cat',this.value)">
+            ${["Verrines","Cheesecakes","Cookies","Gâteaux","Trompe l'œil"].map(c=>`<option${prodForm.cat===c?" selected":""}>${c}</option>`).join("")}
+          </select>
+        </div>
+        <div><label class="flabel">Prix de vente (DA)</label><input type="number" value="${prodForm.prix}" oninput="updProdF('prix',this.value)"></div>
+      </div>
+      <div class="btn-row" style="margin-bottom:0">
+        <button class="btn-primary" onclick="saveProd()">Enregistrer</button>
+        <button class="btn-secondary" onclick="cancelProd()">Annuler</button>
+        ${editing?`<button class="btn-danger" onclick="deleteProd(${editProdId})">Supprimer</button>`:""}
+      </div>
+    </div>`;
+  }
+
+  h+=`<div class="cat-filter">${cats.map(c=>`<button class="cat-btn${catFilter===c?" active":""}" onclick="setCatFilter('${c}')">${c}</button>`).join("")}</div>`;
+
+  const affCats = catFilter==="Tous"?[...new Set(produits.map(p=>p.cat))]:[catFilter];
+  affCats.forEach(cat=>{
+    const items = produits.filter(p=>p.cat===cat);
+    h+=`<div class="sec-title">${cat}</div>
+    <div class="tw"><table>
+      <thead><tr><th>Produit</th><th>Prix de vente</th><th>Coût matières</th><th>Marge brute</th><th>Taux</th><th>Fiche</th><th></th></tr></thead>
+      <tbody>${items.map(p=>{
+        const cout=fiches[p.id]?coutFiche(p.id):null;
+        const mg=cout!==null?p.prix-cout:null;
+        const tx=mg!==null&&p.prix>0?(mg/p.prix)*100:null;
+        return `<tr>
+          <td style="font-weight:600">${p.nom}</td>
+          <td style="font-weight:700">${da(p.prix)}</td>
+          <td>${cout!==null?da(cout):`<span style="color:#aaa">—</span>`}</td>
+          <td style="font-weight:700;color:${mg!==null?(mg<0?"#7a1f1f":"#2d6b10"):"#aaa"}">${mg!==null?da(mg):"—"}</td>
+          <td>${tx!==null?badgeMarge(tx):`<span class="badge bg-gray">—</span>`}</td>
+          <td>${fiches[p.id]?`<span class="badge bg-green">✓ Renseignée</span>`:`<span class="badge bg-gray">Manquante</span>`}</td>
+          <td><button class="btn-secondary" style="padding:3px 10px;font-size:12px" onclick="openEditProd(${p.id})">✏️ Modifier</button></td>
+        </tr>`;
+      }).join("")}</tbody>
+    </table></div>`;
+  });
+  return h;
+}
+
+// ═══════════════════════════════════════════════════
+// PAGE PRODUCTION
+// ═══════════════════════════════════════════════════
+function renderProduction(){
+  const {lots,produits,fiches,matieres} = DB;
+  const {showProd,prodPForm} = UI;
+
+  const totalProd=lots.reduce((a,l)=>a+l.prod,0);
+  const totalCA=lots.reduce((a,l)=>{const p=getProduit(l.pid);return a+(p?l.vendu*p.prix:0);},0);
+
+  let h=`<div class="stat-grid">
+    ${statCard("Lots en cours",lots.filter(l=>l.prod>l.vendu).length)}
+    ${statCard("Unités produites",totalProd)}
+    ${statCard("CA généré",da(totalCA),true)}
+    ${statCard("En stock",lots.reduce((a,l)=>a+(l.prod-l.vendu),0))}
+  </div>`;
+
+  h+=`<div class="btn-row"><button class="btn-primary" onclick="toggleProdForm()">▶ Lancer une production</button></div>`;
+
+  if(showProd){
+    const selProd = prodPForm.produit?getProduit(parseInt(prodPForm.produit)):null;
+    const qte = parseInt(prodPForm.qte)||0;
+    let preview="";
+    if(selProd&&qte>0){
+      const cout=fiches[selProd.id]?coutFiche(selProd.id):null;
+      const ca=selProd.prix*qte;
+      const coutTotal=cout?cout*qte:null;
+      const mg=coutTotal?ca-coutTotal:null;
+      preview=`<div style="background:#fff;border:1px solid #e8e5df;border-radius:8px;padding:12px;margin-bottom:12px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center">
+        <div style="padding:8px;background:#f8f7f4;border-radius:8px"><p style="font-size:11px;color:#888;text-transform:uppercase;margin-bottom:3px">Coût matières</p><p style="font-size:17px;font-weight:700">${coutTotal!==null?da(coutTotal):"—"}</p></div>
+        <div style="padding:8px;background:#f0f8e8;border-radius:8px"><p style="font-size:11px;color:#888;text-transform:uppercase;margin-bottom:3px">CA potentiel</p><p style="font-size:17px;font-weight:700;color:#2d6b10">${da(ca)}</p></div>
+        <div style="padding:8px;background:${mg!==null&&mg<0?"#fdecea":"#edf7e5"};border-radius:8px"><p style="font-size:11px;color:#888;text-transform:uppercase;margin-bottom:3px">Marge brute</p><p style="font-size:17px;font-weight:700;color:${mg!==null&&mg<0?"#7a1f1f":"#2d6b10"}">${mg!==null?da(mg):"—"}</p></div>
+      </div>`;
+    }
+    h+=`<div class="form-panel amber">
+      <div class="form-title amber">Nouvelle session de production</div>
+      <div class="form-grid fg3">
+        <div><label class="flabel">Produit</label>
+          <select onchange="updProdPF('produit',this.value)">
+            <option value="">— Choisir un produit —</option>
+            ${produits.map(p=>`<option value="${p.id}"${prodPForm.produit==p.id?" selected":""}>${p.nom} (${da(p.prix)})</option>`).join("")}
+          </select>
+        </div>
+        <div><label class="flabel">Quantité</label><input type="number" value="${prodPForm.qte}" oninput="updProdPF('qte',this.value)" placeholder="ex: 50"></div>
+        <div><label class="flabel">N° lot (optionnel)</label><input value="${prodPForm.lot}" oninput="updProdPF('lot',this.value)" placeholder="LOT-XXX"></div>
+      </div>
+      ${preview}
+      <div class="btn-row" style="margin-bottom:0">
+        <button class="btn-primary" onclick="saveProduction()">✓ Valider</button>
+        <button class="btn-secondary" onclick="toggleProdForm()">Annuler</button>
+      </div>
+    </div>`;
+  }
+
+  if(!lots.length){
+    h+=`<div style="text-align:center;padding:40px;color:#aaa"><p style="font-size:28px;margin-bottom:8px">🏭</p><p>Aucun lot enregistré</p></div>`;
+  } else {
+    h+=`<div class="sec-title">Historique des lots</div>
+    <div class="tw"><table>
+      <thead><tr><th>Lot</th><th>Produit</th><th>Catégorie</th><th>Date</th><th>Produit</th><th>Vendu</th><th>Restant</th><th>CA</th><th>Statut</th></tr></thead>
+      <tbody>${[...lots].reverse().map(l=>{
+        const p=getProduit(l.pid);
+        const reste=l.prod-l.vendu;
+        const pct=Math.round((l.vendu/l.prod)*100);
+        const ca=p?l.vendu*p.prix:0;
+        return `<tr>
+          <td style="font-family:monospace;font-size:12px;color:#888">${l.lot}</td>
+          <td style="font-weight:600">${p?p.nom:"?"}</td>
+          <td>${p?catTag(p.cat):""}</td>
+          <td style="color:#888">${l.date}</td>
+          <td style="font-weight:700">${l.prod}</td>
+          <td style="color:#2d6b10;font-weight:600">${l.vendu}</td>
+          <td style="font-weight:700">${reste}</td>
+          <td style="color:#2d6b10;font-weight:600">${da(ca)}</td>
+          <td><span class="badge ${pct>=90?"bg-green":pct>=50?"bg-blue":"bg-orange"}">${pct}% écoulé</span></td>
+        </tr>`;
+      }).join("")}</tbody>
+    </table></div>`;
+  }
+  return h;
+}
+
+// ═══════════════════════════════════════════════════
+// PAGE STOCK
+// ═══════════════════════════════════════════════════
+function renderStock(){
+  const {lots} = DB;
+  const {showVente,venteForm} = UI;
+  const totalStock=lots.reduce((a,l)=>a+(l.prod-l.vendu),0);
+  const totalCA=lots.reduce((a,l)=>{const p=getProduit(l.pid);return a+(p?l.vendu*p.prix:0);},0);
+
+  let h=`<div class="stat-grid">
+    ${statCard("En stock",totalStock)}
+    ${statCard("CA généré",da(totalCA),true)}
+    ${statCard("Lots actifs",lots.filter(l=>l.prod>l.vendu).length)}
+    ${statCard("Unités vendues",lots.reduce((a,l)=>a+l.vendu,0))}
+  </div>`;
+
+  h+=`<div class="btn-row"><button class="btn-green" onclick="toggleVente()">+ Enregistrer une vente</button></div>`;
+
+  if(showVente){
+    const dispo=lots.filter(l=>l.prod>l.vendu);
+    h+=`<div class="form-panel green">
+      <div class="form-title green">Enregistrement de vente</div>
+      <div class="form-grid fg2">
+        <div><label class="flabel">Lot</label>
+          <select onchange="updVF('lot_id',this.value)">
+            <option value="">— Choisir un lot —</option>
+            ${dispo.map(l=>{const p=getProduit(l.pid);return `<option value="${l.id}"${venteForm.lot_id==l.id?" selected":""}>${l.lot} — ${p?p.nom:"?"} (stock: ${l.prod-l.vendu})</option>`;}).join("")}
+          </select>
+        </div>
+        <div><label class="flabel">Quantité vendue</label><input type="number" value="${venteForm.qte}" oninput="updVF('qte',this.value)"></div>
+      </div>
+      <div class="btn-row" style="margin-bottom:0">
+        <button class="btn-green" onclick="saveVente()">Valider</button>
+        <button class="btn-secondary" onclick="toggleVente()">Annuler</button>
+      </div>
+    </div>`;
+  }
+
+  if(!lots.length){
+    h+=`<div style="text-align:center;padding:40px;color:#aaa"><p style="font-size:28px;margin-bottom:8px">📦</p><p>Aucun stock</p></div>`;
+    return h;
+  }
+
+  const agg={};
+  lots.forEach(l=>{
+    if(!agg[l.pid])agg[l.pid]={pid:l.pid,prod:0,vendu:0,items:[]};
+    agg[l.pid].prod+=l.prod;agg[l.pid].vendu+=l.vendu;agg[l.pid].items.push(l);
+  });
+  Object.values(agg).forEach(a=>{
+    const p=getProduit(a.pid);
+    const reste=a.prod-a.vendu;
+    const ca=p?a.vendu*p.prix:0;
+    h+=`<div class="prod-block">
+      <div class="prod-block-hdr">
+        <div><p style="font-weight:700">${p?p.nom:"?"} ${p?catTag(p.cat):""}</p><p style="font-size:12px;color:#888">${p?da(p.prix)+" / pièce":""}</p></div>
+        <div style="text-align:right"><p style="font-size:20px;font-weight:700">${reste} <span style="font-size:12px;font-weight:400;color:#888">en stock</span></p><p style="font-size:13px;color:#2d6b10;font-weight:600">CA : ${da(ca)}</p></div>
+      </div>
+      <table><thead><tr><th>Lot</th><th>Date</th><th>Produit</th><th>Vendu</th><th>Restant</th><th>CA lot</th><th>Écoulé</th></tr></thead>
+      <tbody>${a.items.map(l=>{
+        const pct=Math.round((l.vendu/l.prod)*100);
+        const caLot=p?l.vendu*p.prix:0;
+        return `<tr>
+          <td style="font-family:monospace;font-size:12px;color:#888">${l.lot}</td>
+          <td style="color:#888">${l.date}</td>
+          <td style="font-weight:700">${l.prod}</td>
+          <td style="color:#2d6b10;font-weight:600">${l.vendu}</td>
+          <td style="font-weight:700">${l.prod-l.vendu}</td>
+          <td style="color:#2d6b10;font-weight:600">${da(caLot)}</td>
+          <td><div style="display:flex;align-items:center;gap:6px"><div class="prog-bar" style="width:50px"><div style="height:5px;border-radius:3px;background:#639922;width:${pct}%"></div></div><span style="font-size:12px;color:#888">${pct}%</span></div></td>
+        </tr>`;
+      }).join("")}</tbody></table>
+    </div>`;
+  });
+  return h;
+}
+
+// ═══════════════════════════════════════════════════
+// PAGE ANALYTIQUE
+// ═══════════════════════════════════════════════════
+function renderAnalytique(){
+  const {lots,produits,fiches} = DB;
+  const {volMensuel} = UI;
+  const totalFixes=Object.values(FIXES).reduce((a,b)=>a+b,0);
+  const cfUnit=totalFixes/volMensuel;
+  const totalVendu=lots.reduce((a,l)=>a+l.vendu,0);
+  const totalCA=lots.reduce((a,l)=>{const p=getProduit(l.pid);return a+(p?l.vendu*p.prix:0);},0);
+  const totalCoutMat=lots.reduce((a,l)=>{const c=fiches[l.pid]?coutFiche(l.pid):0;return a+c*l.vendu;},0);
+
+  let h=`<div class="stat-grid">
+    ${statCard("CA total",da(totalCA),true)}
+    ${statCard("Coût matières",da(totalCoutMat))}
+    ${statCard("Charges fixes/mois",da(totalFixes))}
+    ${statCard("Unités vendues",totalVendu)}
+  </div>`;
+
+  h+=`<div class="info-panel">
+    <div style="flex:1;min-width:180px"><p style="font-size:12px;font-weight:700;color:#0f4f8a;text-transform:uppercase;letter-spacing:.04em">Volume mensuel estimé</p><p style="font-size:12px;color:#1859a0;margin-top:2px">Quote-part charges fixes par unité produite</p></div>
+    <input type="number" value="${volMensuel}" oninput="updVol(this.value)" style="width:100px;font-weight:700;color:#0f4f8a">
+    <span style="font-size:13px;color:#1859a0;font-weight:600">unités/mois</span>
+    <span style="font-size:13px;color:#888">→ <b>${da(cfUnit)}</b> / unité</span>
+  </div>`;
+
+  // Alertes
+  const alertesPerte=produits.filter(p=>fiches[p.id]&&p.prix<coutFiche(p.id)+cfUnit);
+  if(alertesPerte.length){
+    h+=`<div class="alert-box"><div class="alert-box-title">⚠ Produits non rentables (coût total > prix vente)</div>
+    <div class="tags-wrap">${alertesPerte.map(p=>`<span class="tag-item tag-danger">${p.nom} : coût total ${da(coutFiche(p.id)+cfUnit)} vs PV ${da(p.prix)}</span>`).join("")}</div></div>`;
+  }
+
+  // Coûts de revient
+  h+=`<div class="sec-title" style="margin-bottom:10px">Coût de revient complet — matières + charges fixes</div>
+  <div class="anal-grid">`;
+
+  produits.forEach(p=>{
+    const cm=fiches[p.id]?coutFiche(p.id):null;
+    const ct=cm!==null?cm+cfUnit:null;
+    const mg=ct!==null?p.prix-ct:null;
+    const tx=mg!==null&&p.prix>0?(mg/p.prix)*100:null;
+    const danger=tx!==null&&tx<0;
+    h+=`<div class="anal-card${danger?" danger":""}">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+        <div><p style="font-weight:700;font-size:13px">${p.nom}</p><p style="font-size:11px;color:#888;margin-top:2px">${catTag(p.cat)} PV : ${da(p.prix)}</p></div>
+        ${tx!==null?badgeMarge(tx):`<span class="badge bg-gray">Sans fiche</span>`}
+      </div>
+      ${cm!==null?`
+      <div class="stacked-bar">
+        <div style="height:8px;background:#EF9F27;width:${Math.min(100,(cm/p.prix)*100)}%" title="Matières: ${da(cm)}"></div>
+        <div style="height:8px;background:#7F77DD;width:${Math.min(100,(cfUnit/p.prix)*100)}%" title="Charges fixes: ${da(cfUnit)}"></div>
+        ${mg>0?`<div style="height:8px;background:#97C459;flex:1" title="Marge: ${da(mg)}"></div>`:`<div style="height:8px;background:#E24B4A;width:5%" title="Perte"></div>`}
+      </div>
+      <div style="display:flex;gap:10px;margin-bottom:10px;flex-wrap:wrap">
+        <span style="font-size:11px;color:#888;display:flex;align-items:center;gap:3px"><span style="width:8px;height:8px;border-radius:2px;background:#EF9F27;display:inline-block"></span>Matières</span>
+        <span style="font-size:11px;color:#888;display:flex;align-items:center;gap:3px"><span style="width:8px;height:8px;border-radius:2px;background:#7F77DD;display:inline-block"></span>Charges fixes</span>
+        <span style="font-size:11px;color:#888;display:flex;align-items:center;gap:3px"><span style="width:8px;height:8px;border-radius:2px;background:${mg>0?"#97C459":"#E24B4A"};display:inline-block"></span>Marge</span>
+      </div>
+      <div class="cost-row"><span style="color:#888">Coût matières</span><span style="font-weight:600">${da(cm)}</span></div>
+      <div class="cost-row"><span style="color:#888">Charges fixes/unité</span><span style="font-weight:600">${da(cfUnit)}</span></div>
+      <div class="cost-total"><span>Coût de revient</span><span>${da(ct)}</span></div>
+      <div class="cost-total" style="color:${mg>=0?"#2d6b10":"#7a1f1f"}"><span>Marge nette</span><span>${da(mg)}</span></div>
+      `:`<p style="color:#aaa;font-size:12px;padding:8px 0">Aucune fiche technique renseignée</p>`}
+    </div>`;
+  });
+  h+=`</div>`;
+
+  // Détail charges fixes
+  h+=`<div class="tw" style="margin-bottom:20px"><table>
+    <thead>
+      <tr><th colspan="4" style="background:#fff;padding:12px 14px;font-size:13px;font-weight:700;color:#333;text-transform:none;letter-spacing:0">Charges fixes mensuelles</th></tr>
+      <tr><th>Poste</th><th>Montant/mois</th><th>Quote-part/unité</th><th>% du total</th></tr>
+    </thead>
+    <tbody>
+      ${Object.entries(FIXES).map(([poste,val],i)=>{
+        const unit=val/volMensuel;
+        const pct=(val/totalFixes)*100;
+        return `<tr style="${i%2?"background:#f8f7f4":""}">
+          <td style="font-weight:600;text-transform:capitalize">${poste.replace(/_/g," ")}</td>
+          <td style="font-weight:700">${da(val)}</td>
+          <td style="color:#888">${da(unit)}</td>
+          <td><div style="display:flex;align-items:center;gap:8px"><div class="prog-bar" style="width:70px"><div style="height:5px;border-radius:3px;background:#BA7517;width:${pct}%"></div></div><span style="font-size:12px;color:#888">${pct.toFixed(1)}%</span></div></td>
+        </tr>`;
+      }).join("")}
+      <tr style="background:#fef8ed;font-weight:700;border-top:2px solid #f0d080">
+        <td>TOTAL</td><td>${da(totalFixes)}</td><td>${da(cfUnit)}</td><td style="color:#888">100%</td>
+      </tr>
+    </tbody>
+  </table></div>`;
+
+  // Seuils de rentabilité
+  h+=`<div class="sec-title" style="margin-bottom:10px">Seuils de rentabilité</div>
+  <div class="anal-grid">`;
+  produits.forEach(p=>{
+    if(!fiches[p.id]){return;}
+    const cm=coutFiche(p.id);
+    const mscv=p.prix-cm;
+    if(mscv<=0){
+      h+=`<div class="seuil-card" style="border:1px solid #f5bcbc;border-radius:10px;padding:12px;background:#fff8f8"><p style="font-weight:700;font-size:13px;margin-bottom:8px">${p.nom}</p><p style="color:#7a1f1f;font-size:12px">❌ PV inférieur au coût matières</p></div>`;
+    } else {
+      const seuil=Math.ceil(totalFixes/mscv);
+      h+=`<div style="background:#f8f7f4;border:1px solid #e8e5df;border-radius:10px;padding:12px">
+        <p style="font-weight:700;font-size:13px;margin-bottom:8px">${p.nom} ${catTag(p.cat)}</p>
+        <div class="cost-row"><span style="color:#888">Marge/coût variable</span><span style="font-weight:600">${da(mscv)}</span></div>
+        <div class="cost-row"><span style="color:#888">Seuil rentabilité</span><span style="font-weight:700;color:#BA7517">${seuil.toLocaleString("fr-DZ")} unités</span></div>
+        <div class="cost-row"><span style="color:#888">CA seuil</span><span style="font-weight:700;color:#BA7517">${da(seuil*p.prix)}</span></div>
+      </div>`;
+    }
+  });
+  h+=`</div>`;
+  return h;
+}
+
+// ═══════════════════════════════════════════════════
+// ACTIONS — NAVIGATION
+// ═══════════════════════════════════════════════════
+function setTab(t){
+  UI.tab=t;
+  document.querySelectorAll(".nav-btn").forEach((b,i)=>{
+    b.classList.toggle("active",["matieres","fiches","produits","production","stock","analytique"][i]===t);
+  });
+  render();
+}
+function setCatFilter(c){UI.catFilter=c;render();}
+function setMatCat(c){UI.catFilter=c;render();}
+function setFicheFilter(c){UI.ficheFilter=c;render();}
+
+// ═══════════════════════════════════════════════════
+// ACTIONS — MATIÈRES
+// ═══════════════════════════════════════════════════
+function openAddMat(){
+  UI.showAddMat=true;UI.editMatId=null;
+  UI.matForm={nom:"",unite:"g",stock:"",seuil:"",cout:"",cat:""};render();
+}
+function openEditMat(id){
+  const m=getMatiere(id);if(!m)return;
+  UI.showAddMat=true;UI.editMatId=id;
+  UI.matForm={nom:m.nom,unite:m.unite,stock:m.stock,seuil:m.seuil,cout:m.cout,cat:m.cat};render();
+}
+function cancelMat(){UI.showAddMat=false;UI.editMatId=null;render();}
+function updMF(k,v){UI.matForm[k]=v;}
+function saveMat(){
+  const f=UI.matForm;
+  if(!f.nom||f.stock===""||f.cout==="")return;
+  if(UI.editMatId!==null){
+    DB.matieres=DB.matieres.map(m=>m.id===UI.editMatId?{...m,...f,stock:parseFloat(f.stock),seuil:parseFloat(f.seuil)||0,cout:parseFloat(f.cout)}:m);
+  } else {
+    DB.matieres.push({id:nextId(DB.matieres),...f,stock:parseFloat(f.stock),seuil:parseFloat(f.seuil)||0,cout:parseFloat(f.cout)});
+  }
+  UI.showAddMat=false;UI.editMatId=null;render();
+}
+function deleteMat(id){
+  if(!confirm("Supprimer cette matière ?"))return;
+  DB.matieres=DB.matieres.filter(m=>m.id!==id);
+  UI.showAddMat=false;UI.editMatId=null;render();
+}
+function toggleMvt(){UI.showMvt=!UI.showMvt;render();}
+function updMVT(k,v){UI.mvtForm[k]=v;}
+function saveMvt(){
+  const f=UI.mvtForm;
+  const q=parseFloat(f.qte);
+  if(!q||q<=0||!f.mid)return;
+  const mid=parseInt(f.mid);
+  DB.matieres=DB.matieres.map(m=>{
+    if(m.id!==mid)return m;
+    const delta=f.type==="entrée"?q:-q;
+    return{...m,stock:Math.max(0,m.stock+delta)};
+  });
+  DB.mvts.push({id:nextId(DB.mvts),date:today(),type:f.type,mid,qte:q,motif:f.motif||"Manuel"});
+  UI.mvtForm={mid:"",type:"entrée",qte:"",motif:""};UI.showMvt=false;render();
+}
+
+// ═══════════════════════════════════════════════════
+// ACTIONS — PRODUITS
+// ═══════════════════════════════════════════════════
+function openAddProd(){
+  UI.showAddProd=true;UI.editProdId=null;
+  UI.prodForm={nom:"",cat:"Verrines",prix:""};render();
+}
+function openEditProd(id){
+  const p=getProduit(id);if(!p)return;
+  UI.showAddProd=true;UI.editProdId=id;
+  UI.prodForm={nom:p.nom,cat:p.cat,prix:p.prix};render();
+}
+function cancelProd(){UI.showAddProd=false;UI.editProdId=null;render();}
+function updProdF(k,v){UI.prodForm[k]=v;}
+function saveProd(){
+  const f=UI.prodForm;
+  if(!f.nom||!f.prix)return;
+  if(UI.editProdId!==null){
+    DB.produits=DB.produits.map(p=>p.id===UI.editProdId?{...p,nom:f.nom,cat:f.cat,prix:parseFloat(f.prix)}:p);
+  } else {
+    const newId=nextId(DB.produits);
+    DB.produits.push({id:newId,nom:f.nom,cat:f.cat,prix:parseFloat(f.prix)});
+    DB.fiches[newId]=[];
+  }
+  UI.showAddProd=false;UI.editProdId=null;render();
+}
+function deleteProd(id){
+  if(!confirm("Supprimer ce produit ?"))return;
+  DB.produits=DB.produits.filter(p=>p.id!==id);
+  delete DB.fiches[id];
+  UI.showAddProd=false;UI.editProdId=null;render();
+}
+
+// ═══════════════════════════════════════════════════
+// ACTIONS — FICHES
+// ═══════════════════════════════════════════════════
+function toggleEditFiche(prodId){
+  UI.editFicheId = UI.editFicheId===prodId?null:prodId;
+  if(!DB.fiches[prodId])DB.fiches[prodId]=[];
+  render();
+}
+function addIng(prodId){
+  if(!DB.fiches[prodId])DB.fiches[prodId]=[];
+  DB.fiches[prodId].push({mid:DB.matieres[0]?.id||1,qte:0});render();
+}
+function delIng(prodId,idx){
+  DB.fiches[prodId].splice(idx,1);render();
+}
+function updIng(prodId,idx,key,val){
+  if(!DB.fiches[prodId])return;
+  DB.fiches[prodId][idx][key]=key==="qte"?parseFloat(val)||0:parseInt(val);
+  // Re-render only cost display without full render for smoothness
+  render();
+}
+
+// ═══════════════════════════════════════════════════
+// ACTIONS — PRODUCTION
+// ═══════════════════════════════════════════════════
+function toggleProdForm(){UI.showProd=!UI.showProd;render();}
+function updProdPF(k,v){UI.prodPForm[k]=v;render();}
+function saveProduction(){
+  const f=UI.prodPForm;
+  const qte=parseInt(f.qte);
+  if(!f.produit||!qte||qte<=0){alert("Remplissez le produit et la quantité");return;}
+  const lot=f.lot||"LOT-"+Date.now().toString().slice(-5);
+  DB.lots.push({id:nextId(DB.lots),pid:parseInt(f.produit),date:today(),prod:qte,vendu:0,lot});
+  UI.prodPForm={produit:"",qte:"",lot:""};UI.showProd=false;render();
+}
+
+// ACTIONS — STOCK
+function toggleVente(){UI.showVente=!UI.showVente;render();}
+function updVF(k,v){UI.venteForm[k]=v;}
+function saveVente(){
+  const f=UI.venteForm;
+  const qte=parseInt(f.qte);const id=parseInt(f.lot_id);
+  if(!qte||!id)return;
+  DB.lots=DB.lots.map(l=>{if(l.id!==id)return l;return{...l,vendu:Math.min(l.vendu+qte,l.prod)};});
+  UI.venteForm={lot_id:"",qte:""};UI.showVente=false;render();
+}
+
+// ANALYTIQUE
+function updVol(v){UI.volMensuel=parseInt(v)||1;render();}
+
+// ═══════════════════════════════════════════════════
+// RENDER PRINCIPAL
+// ═══════════════════════════════════════════════════
+function render(){
+  const el=document.getElementById("app");
+  const t=UI.tab;
+  if(t==="matieres")el.innerHTML=renderMatieres();
+  else if(t==="fiches")el.innerHTML=renderFiches();
+  else if(t==="produits")el.innerHTML=renderProduits();
+  else if(t==="production")el.innerHTML=renderProduction();
+  else if(t==="stock")el.innerHTML=renderStock();
+  else el.innerHTML=renderAnalytique();
+}
+
+document.getElementById("date-disp").textContent="En ligne · "+new Date().toLocaleDateString("fr-FR",{day:"2-digit",month:"short",year:"numeric"});
+render();
+</script>
+</body>
+</html>
